@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Dr. El-Sayed El-Badawy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 650px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        header h1 { color: var(--primary); margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; }
+        header p { color: #7f8c8d; font-size: 0.9rem; margin-top: 5px; font-weight: 500; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 20px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; }
+        .btn:hover { transform: scale(1.05); }
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 0.95rem; text-align: left; transition: 0.3s; position: relative; font-weight: 500; color: #555; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        .explanation-box { display: none; background: #e8f4f8; border-left: 4px solid var(--primary); padding: 15px; margin-top: 15px; text-align: left; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; }
+        .explanation-title { font-weight: bold; color: var(--primary); margin-bottom: 5px; display: block; text-transform: uppercase; font-size: 0.8rem; }
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; font-size: 0.9rem; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.85rem; color: white; display: flex; align-items: center; gap: 8px; transition: opacity 0.3s; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+        .progress-bar { width: 100%; height: 6px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        footer { margin-top: 25px; font-size: 0.8rem; color: #aaa; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 30px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90" alt="Icon"></div>
+        <h3>Medical Quiz Challenge</h3>
+        <p>30 Questions | 30 Sec Each</p>
+        <button class="btn" onclick="startQuiz()">Start Medical Quiz</button>
+    </div>
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color: var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="explanation" class="explanation-box">
+            <span class="explanation-title">💡 Explanation:</span>
+            <span id="explanation-text"></span>
+        </div>
+        <button id="next-btn" class="btn" style="display:none; margin-top:20px;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+    <div id="result-screen" class="screen">
+        <h2>Quiz Complete!</h2>
+        <div style="font-size: 3rem; font-weight: bold; color: var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; display:inline-block; margin-bottom:20px; font-weight:600;" id="rank-text">Student</div>
+        <div class="contact-card">
+            <strong>👨‍⚕️ Instructor Follow-up:</strong>
+            <p style="margin:5px 0 15px 0; color:#555;">Please send your score to Dr. El-Sayed for evaluation.</p>
+            <div style="font-weight:600; color:#333;">📱 01065615878 <br> 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Send via Telegram ✈️</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">Send via WhatsApp 💬</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Try Again 🔄</button>
+    </div>
+    <footer style="direction: ltr;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+<audio id="success-sound" src="https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg"></audio>
+<script>
+    // =======================================================
+    // 30 QUESTIONS EXTRACTED FROM THE FILE
+    // =======================================================
+    const questions = [
+        {
+            "question": "Which of the following describes a 'Facultative Parasite'?",
+            "options": [
+                "It cannot complete its life cycle without a host.",
+                "It is a free-living organism that enters the body by mistake.",
+                "It can live freely in soil/water or as a parasite when conditions are unfavorable.",
+                "It visits the host only for feeding and then leaves."
+            ],
+            "correct": 2,
+            "explanation": "Facultative parasites, like Strongyloides stercoralis, can either live freely in soil or water, or exist as parasites in hosts when environmental conditions are unfavorable."
+        },
+        {
+            "question": "A patient consumed liver containing Fasciola eggs. These eggs passed through the alimentary canal without infecting the patient. How is this parasite classified in this scenario?",
+            "options": [
+                "Accidental Parasite",
+                "Coprozoic (Spurious) Parasite",
+                "Temporary Parasite",
+                "Aberrant Parasite"
+            ],
+            "correct": 1,
+            "explanation": "Coprozoic or Spurious parasites are foreign species (like Fasciola eggs in animal liver) that pass through the human alimentary canal without causing infection."
+        },
+        {
+            "question": "In the context of Symbiosis, which relationship is characterized by 'No dependency, just carriage'?",
+            "options": [
+                "Commensalism",
+                "Mutualism",
+                "Phoresis",
+                "Parasitism"
+            ],
+            "correct": 2,
+            "explanation": "Phoresis is defined as a relationship where the smaller organism (phoront) is mechanically carried by the larger one with no physiological or biochemical dependency (e.g., Dientamoeba fragilis on Enterobius egg)."
+        },
+        {
+            "question": "Which of the following is an example of an Obligatory Mutualism?",
+            "options": [
+                "Entamoeba coli in the human intestine",
+                "Flagellate in the intestine of a termite",
+                "Mosquito transmitting Malaria",
+                "Dientamoeba fragilis on Pinworm eggs"
+            ],
+            "correct": 1,
+            "explanation": "The relationship between the flagellate and the termite is obligate mutualism; the flagellate digests wood for the termite, and the termite provides a habitat. Neither can live separately."
+        },
+        {
+            "question": "Identify the definitive host for Toxoplasma gondii based on the general definition provided in parasitology contexts (where sexual maturity is reached).",
+            "options": [
+                "Human",
+                "Snail",
+                "Cat (Felines)",
+                "Cattle"
+            ],
+            "correct": 2,
+            "explanation": "While the file focuses on definitions, the definitive host is where sexual maturity occurs. In general parasitology (and implied by the cat image in the context of zoonosis often associated with Toxoplasma), the definitive host supports the adult stage."
+        },
+        {
+            "question": "In the life cycle of Malaria, the human is considered which type of host?",
+            "options": [
+                "Definitive Host",
+                "Intermediate Host",
+                "Paratenic Host",
+                "Dead-end Host"
+            ],
+            "correct": 1,
+            "explanation": "Wait - carefully check the file. The file says: 'Intermediate host: ... parasite multiplies asexually. e.g. human in malaria'. The definitive host is the female Anopheles mosquito."
+        },
+        {
+            "question": "What is the specific role of a 'Paratenic Host'?",
+            "options": [
+                "It supports the sexual reproduction of the parasite.",
+                "It harbors the parasite in an arrested state without further development.",
+                "It is necessary for the parasite's incomplete metamorphosis.",
+                "It transmits the disease via mechanical means only."
+            ],
+            "correct": 1,
+            "explanation": "A paratenic (transport) host harbors the parasite in an arrested state of development. The parasite remains viable to infect a subsequent host but does not develop further (e.g., fish in Heterophyes)."
+        },
+        {
+            "question": "Why is the human considered a 'Dead-end host' in Hydatid disease?",
+            "options": [
+                "Because the parasite kills the human host immediately.",
+                "Because the infection chain ends at the human and is not transmitted to other susceptible hosts.",
+                "Because the cyst calcifies and disappears effectively.",
+                "Because humans are resistant to the infection."
+            ],
+            "correct": 1,
+            "explanation": "A dead-end host is one from which infectious agents are not transmitted to other susceptible hosts. The infection chain ends there (e.g., humans in hydatid disease)."
+        },
+        {
+            "question": "Which of the following is classified as a 'Specific Parasite' affecting only one host species?",
+            "options": [
+                "Fasciola hepatica",
+                "Enterobius vermicularis",
+                "Toxoplasma gondii",
+                "Trichinella spiralis"
+            ],
+            "correct": 1,
+            "explanation": "Enterobius vermicularis (Pinworm) is listed as a specific parasite because it restricts itself to one host species (humans)."
+        },
+        {
+            "question": "Cyclozoonosis requires which of the following to complete the development cycle?",
+            "options": [
+                "One vertebrate and one invertebrate host.",
+                "More than one vertebrate species, but no invertebrate host.",
+                "Soil or water as a developmental site.",
+                "Direct transmission from reservoir to man."
+            ],
+            "correct": 1,
+            "explanation": "Cyclozoonoses require more than one vertebrate species, but no invertebrate host, for the completion of the agent's development cycle (e.g., Taenia solium)."
+        },
+        {
+            "question": "Which term describes a zoonosis maintained in nature by animals and transmissible to humans?",
+            "options": [
+                "Zooanthroponosis",
+                "Anthropozoonosis",
+                "Anthroponosis",
+                "Saprozoonosis"
+            ],
+            "correct": 1,
+            "explanation": "Anthropozoonosis is defined as a zoonosis maintained in nature by animals and transmissible to humans."
+        },
+        {
+            "question": "African Trypanosomiasis is an example of which type of zoonosis based on the source of infection?",
+            "options": [
+                "Domestic Zoonosis",
+                "Feral (Sylvatic) Zoonosis",
+                "Saprozoonosis",
+                "Cyclozoonosis"
+            ],
+            "correct": 1,
+            "explanation": "African Trypanosomiasis is listed under Feral or Sylvatic zoonosis, where the source of infection is a wild animal with no close relationship to man."
+        },
+        {
+            "question": "How is 'Saprozoonosis' transmitted?",
+            "options": [
+                "Directly from a reservoir host.",
+                "Via an arthropod vector.",
+                "Via a non-animal developmental site like soil or water.",
+                "Through consumption of raw meat only."
+            ],
+            "correct": 2,
+            "explanation": "Saprozoonosis infection is transmitted via a non-animal developmental site such as soil and water (e.g., Fasciola)."
+        },
+        {
+            "question": "Which of the following parasites causes pathology primarily through 'Physical Obstruction'?",
+            "options": [
+                "Hookworm",
+                "Ascaris lumbricoides",
+                "Mosquitoes",
+                "Entamoeba coli"
+            ],
+            "correct": 1,
+            "explanation": "Masses of collected Ascaris lumbricoides worms may cause physical obstruction to luminal organs like the intestine."
+        },
+        {
+            "question": "What type of pathological effect is caused by Hookworms leading to anemia?",
+            "options": [
+                "Physical Obstruction",
+                "Trauma",
+                "Allergic Manifestation",
+                "Inflammatory Reaction"
+            ],
+            "correct": 1,
+            "explanation": "Hookworms attach to the tissue causing tears and damage (Trauma), which leads to bleeding and anemia."
+        },
+        {
+            "question": "In the host-parasite interaction table, what is the outcome for the host in 'Commensalism'?",
+            "options": [
+                "Win (+)",
+                "Lose (-)",
+                "Tie (0)",
+                "Death"
+            ],
+            "correct": 2,
+            "explanation": "In Commensalism, the parasite wins (+), but the host has a 'Tie' (0) outcome, meaning it is neither benefited nor harmed."
+        },
+        {
+            "question": "Which organism is given as an example of a Commensal?",
+            "options": [
+                "Entamoeba histolytica",
+                "Entamoeba coli",
+                "Ascaris",
+                "Schistosoma"
+            ],
+            "correct": 1,
+            "explanation": "Entamoeba coli is provided as the example for Commensalism, where the organism benefits without causing harm to the host."
+        },
+        {
+            "question": "Larvae of flies accidentally ingested and living in the human intestine cause a disease called:",
+            "options": [
+                "Malaria",
+                "Myiasis",
+                "Schistosomiasis",
+                "Ascariasis"
+            ],
+            "correct": 1,
+            "explanation": "Accidental parasites, such as larvae of flies entering the body by mistake, cause a disease called myiasis."
+        },
+        {
+            "question": "Which of the following is an 'Endoparasite'?",
+            "options": [
+                "Lice",
+                "Ticks",
+                "Mosquitoes",
+                "Taenia"
+            ],
+            "correct": 3,
+            "explanation": "Endoparasites live within the body of the host. Examples given include Ascaris and Taenia. Lice, Ticks, and Mosquitoes are Ectoparasites."
+        },
+        {
+            "question": "In the context of 'Metazoonosis', how is the infection transmitted?",
+            "options": [
+                "Directly from reservoir to man",
+                "Via an arthropod",
+                "Through soil",
+                "Through water"
+            ],
+            "correct": 1,
+            "explanation": "Metazoonosis is defined as infection transmitted from the reservoir host to man via an arthropod (e.g., African Trypanosomiasis)."
+        },
+        {
+            "question": "What defines an 'Obligatory Parasite'?",
+            "options": [
+                "It can live freely or as a parasite.",
+                "It visits the host only to feed.",
+                "It fails to reproduce if it cannot obtain a suitable host.",
+                "It is a free-living organism that infects by mistake."
+            ],
+            "correct": 2,
+            "explanation": "Obligatory parasites (e.g., Ascaris, Schistosoma) cannot complete their life cycle without exploiting a suitable host. If they can't obtain a host, they fail to reproduce."
+        },
+        {
+            "question": "Which of the following acts as a 'Temporary Parasite'?",
+            "options": [
+                "Ascaris",
+                "Enterobius",
+                "Mosquitoes",
+                "Schistosoma"
+            ],
+            "correct": 2,
+            "explanation": "Temporary parasites visit the host from one time to another for feeding and then leave, such as mosquitoes."
+        },
+        {
+            "question": "Schistosoma mansoni causing liver fibrosis is an example of which pathological mechanism?",
+            "options": [
+                "Trauma",
+                "Physical Obstruction",
+                "Inflammatory Reaction",
+                "Allergic Manifestation"
+            ],
+            "correct": 2,
+            "explanation": "Schistosoma mansoni causes clinical illness due to inflammatory changes and consequent fibrosis in the liver."
+        },
+        {
+            "question": "Zooanthroponosis is defined as:",
+            "options": [
+                "Parasitic infections found in man alone.",
+                "Infections maintained by animals and transmitted to humans.",
+                "Infections maintained by humans but transmissible to other vertebrates.",
+                "Infections transmitted via soil."
+            ],
+            "correct": 2,
+            "explanation": "Zooanthroponosis refers to parasitic infections naturally maintained by humans but can be transmitted to other vertebrates."
+        },
+        {
+            "question": "Which host is responsible for harboring the parasite and acting as a continuous source of human infection?",
+            "options": [
+                "Dead-end host",
+                "Paratenic host",
+                "Reservoir host",
+                "Intermediate host"
+            ],
+            "correct": 2,
+            "explanation": "A Reservoir host is an animal that harbors the parasite and acts as a continuous source of human infection (e.g., cattle and sheep in Fasciola)."
+        },
+        {
+            "question": "What is the vector responsible for the transmission of Malaria?",
+            "options": [
+                "Male Anopheles mosquito",
+                "Female Anopheles mosquito",
+                "Tsetse fly",
+                "House fly"
+            ],
+            "correct": 1,
+            "explanation": "The file specifies the 'Female Anopheles mosquito' as the vector for malaria transmission."
+        },
+        {
+            "question": "Medical Parasitology includes the study of which three major groups?",
+            "options": [
+                "Helminths, Protozoa, Arthropods",
+                "Bacteria, Viruses, Fungi",
+                "Nematodes, Cestodes, Trematodes",
+                "Insects, Arachnids, Crustaceans"
+            ],
+            "correct": 0,
+            "explanation": "Medical parasitology includes the study of Parasitic helminths (worms), Parasitic protozoa, and Arthropods."
+        },
+        {
+            "question": "Anthroponosis refers to:",
+            "options": [
+                "Diseases transmitted from animals to humans.",
+                "Parasitic infections found in man alone.",
+                "Diseases requiring water for transmission.",
+                "Diseases transmitted by arthropods."
+            ],
+            "correct": 1,
+            "explanation": "Anthroponosis is a term where parasitic infections are found in man alone."
+        },
+        {
+            "question": "Strongyloides stercoralis is the specific example given for which type of parasite?",
+            "options": [
+                "Obligatory",
+                "Facultative",
+                "Accidental",
+                "Temporary"
+            ],
+            "correct": 1,
+            "explanation": "Strongyloides stercoralis is the example provided for a Facultative parasite."
+        },
+        {
+            "question": "Which of the following is a 'Direct Zoonosis'?",
+            "options": [
+                "Trichinella from pig meat",
+                "Malaria from mosquitoes",
+                "Fasciola from water",
+                "African Trypanosomiasis"
+            ],
+            "correct": 0,
+            "explanation": "Direct zoonosis is transmitted directly from the reservoir host to man, such as pig meat in Trichinella."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 30;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    }
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            optionsContainer.appendChild(button);
+        });
+        startTimer();
+    }
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft} Sec`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft} Sec`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = questions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = questions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            const audio = document.getElementById("success-sound");
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio requires interaction"));
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+        }
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+    function showExplanation() {
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        const percentage = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        let rank = "Medical Student 📚";
+        if (percentage >= 50) rank = "GP 🩺";
+        if (percentage >= 80) rank = "Specialist 🔬";
+        if (percentage >= 95) rank = "Consultant 🏆";
+        document.getElementById('rank-text').innerText = rank;
+        const message = `Hello Dr. El-Sayed, I finished the quiz with Rank: ${rank} and Score: ${percentage}%`;
+        const encodedMsg = encodeURIComponent(message);
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+</script>
+</body>
+</html>
